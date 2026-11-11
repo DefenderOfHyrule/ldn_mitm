@@ -41,7 +41,7 @@ include $(DEVKITPRO)/libnx/switch_rules
 #VERSION_DEFINES	:= -DGITDESCVER="\"${TARGET_VERSION}\""
 
 APP_TITLE	:=	ldn_mitm
-APP_VERSION 	:=	1.22.0
+APP_VERSION 	:=	1.22.2
 
 TARGET		:=	$(notdir $(CURDIR))
 BUILD		:=	build
