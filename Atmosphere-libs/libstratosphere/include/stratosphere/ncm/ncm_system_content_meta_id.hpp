@@ -401,6 +401,8 @@ namespace ams::ncm {
         static const SystemAppletId SystemWeb;
         static const SystemAppletId OpenWeb;
 
+        static const SystemAppletId Splay;
+
         static const SystemAppletId End;
     };
 
@@ -438,6 +440,8 @@ namespace ams::ncm {
 
     inline constexpr const SystemAppletId SystemAppletId::SystemWeb       = { 0x0100000000001042ul };
     inline constexpr const SystemAppletId SystemAppletId::OpenWeb         = { 0x0100000000001043ul };
+
+    inline constexpr const SystemAppletId SystemAppletId::Splay           = { 0x0100000000001048ul };
 
     inline constexpr const SystemAppletId SystemAppletId::End             = { 0x0100000000001FFFul };
 
@@ -508,6 +512,7 @@ namespace ams::ncm {
         static const LibraryAppletId MyPage;
         static const LibraryAppletId SystemWeb;
         static const LibraryAppletId OpenWeb;
+        static const LibraryAppletId Splay;
 
     };
 
@@ -525,6 +530,7 @@ namespace ams::ncm {
     inline constexpr const LibraryAppletId LibraryAppletId::MyPage       = { SystemAppletId::MyPage.value        };
     inline constexpr const LibraryAppletId LibraryAppletId::SystemWeb    = { SystemAppletId::SystemWeb.value     };
     inline constexpr const LibraryAppletId LibraryAppletId::OpenWeb      = { SystemAppletId::OpenWeb.value       };
+    inline constexpr const LibraryAppletId LibraryAppletId::Splay        = { SystemAppletId::Splay.value         };
 
     inline constexpr bool IsLibraryAppletId(const ProgramId &id) {
         return id == LibraryAppletId::Auth         ||
@@ -540,7 +546,8 @@ namespace ams::ncm {
                id == LibraryAppletId::WifiWebAuth  ||
                id == LibraryAppletId::MyPage       ||
                id == LibraryAppletId::SystemWeb    ||
-               id == LibraryAppletId::OpenWeb;
+               id == LibraryAppletId::OpenWeb      ||
+               id == LibraryAppletId::Splay;
     }
 
     inline constexpr bool IsLibraryAppletId(const LibraryAppletId &) {
