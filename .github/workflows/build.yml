@@ -18,6 +18,9 @@ jobs:
         with:
           submodules: true
 
+      - name: Check ams_compat against Atmosphere-libs
+        run: sh ldn_mitm/source/ams_compat/check.sh
+
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@v1.2
 
@@ -39,19 +42,51 @@ jobs:
           make -j8 PREFIX="ccache aarch64-none-elf-"
 
       - name: Upload built files
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: sdcard
           path: out/sd
 
-      - name: Upload elf file
-        uses: actions/upload-artifact@v3
+      - name: Upload ldn_mitm elf
+        uses: actions/upload-artifact@v4
         with:
           name: ldn_mitm.elf
           path: ldn_mitm/ldn_mitm.elf
 
-      - name: Upload elf file
-        uses: actions/upload-artifact@v3
+      - name: Upload overlay elf
+        uses: actions/upload-artifact@v4
         with:
-          name: ldn_mitm.elf
+          name: overlay.elf
           path: overlay/overlay.elf
+
+  build-libnx:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    container:
+      image: devkitpro/devkita64:latest
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Build
+        run: make libnx
+
+      - name: Upload built files
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdcard-libnx-experimental
+          path: out/sd_libnx
+
+      - name: Upload elf file
+        uses: actions/upload-artifact@v4
+        with:
+          name: ldn_mitm_libnx.elf
+          path: ldn_mitm_libnx/build/ldn_mitm.elf
+

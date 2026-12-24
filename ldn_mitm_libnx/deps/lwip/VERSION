@@ -1,0 +1,2 @@
+77dcd25a72509eb83f72b033d219b1d40cd8eb95 Wed Feb 5 20:38:17 2025 +0100
+lwIP STABLE-2_2_1_RELEASE from https://github.com/lwip-tcpip/lwip (official mirror). Unmodified; only src/core (minus ipv6), src/api and src/include are vendored.

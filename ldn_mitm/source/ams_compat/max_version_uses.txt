@@ -1,0 +1,8 @@
+libstratosphere/include/stratosphere/sf/cmif/sf_cmif_service_dispatch.hpp: const bool max_valid = this->hosver_high == hos::Version_Max;
+libstratosphere/include/stratosphere/sf/impl/sf_impl_autogen_interface_macros.hpp: HANDLER(CLASSNAME, CMD_ID, RETURN, NAME, ARGS, ARGNAMES, VERSION_MIN, hos::Version_Max)
+libstratosphere/include/stratosphere/sf/impl/sf_impl_autogen_interface_macros.hpp: HANDLER(CLASSNAME, CMD_ID, RETURN, NAME, ARGS, ARGNAMES, hos::Version_Min, hos::Version_Max)
+libstratosphere/include/stratosphere/tipc/impl/tipc_autogen_interface_macros.hpp: HANDLER(CLASSNAME, CMD_ID, RETURN, NAME, ARGS, ARGNAMES, VERSION_MIN, hos::Version_Max)
+libstratosphere/include/stratosphere/tipc/impl/tipc_autogen_interface_macros.hpp: HANDLER(CLASSNAME, CMD_ID, RETURN, NAME, ARGS, ARGNAMES, hos::Version_Min, hos::Version_Max)
+libstratosphere/include/stratosphere/tipc/impl/tipc_autogen_interface_macros.hpp: const auto fw_ver = IsFirmwareVersionAlwaysValid() ? hos::Version_Current : hos::GetVersion(); \
+libstratosphere/include/stratosphere/tipc/impl/tipc_autogen_interface_macros.hpp: constexpr bool MaxValid = VERSION_MAX == hos::Version_Max; \
+libstratosphere/include/stratosphere/tipc/impl/tipc_autogen_interface_macros.hpp: constexpr bool MaxValid = VERSION_MAX == hos::Version_Max; \

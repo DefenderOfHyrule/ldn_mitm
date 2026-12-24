@@ -1,72 +1,34 @@
-# ldn_mitm
+# ldn_mitm-slp
 
 A mitm kip modified from fs_mitm.
 
-
 ldn_mitm implements LAN connectivity by replacing the system's ldn service.
 
-The original ldn service is only responsible for calling the WiFi service to scan and connect to nearby Switch. ldn_mitm uses the LAN UDP to emulate this scanning process. Therefore ldn_mitm is usually used with [`switch-lan-play`](https://github.com/spacemeowx2/switch-lan-play). A configuration tutorial can be found [here](http://www.lan-play.com/install).
+The original ldn service is only responsible for calling the WiFi service to scan and connect to nearby Switch. ldn_mitm uses the LAN UDP to emulate this scanning process. Therefore ldn_mitm is usually used with [`switch-lan-play`](https://github.com/spacemeowx2/switch-lan-play). A configuration tutorial can be found on the [Nintendo Homebrew LAN-Play guide](https://lan-play.nintendohomebrew.com/setup.html).
 
-## Version table
+## Compatibility with newer/future Atmosphère and firmware versions
 
-Please try the [GHA nightlies](https://github.com/spacemeowx2/ldn_mitm/actions) if you have updated beyond the supported AMS versions.
-| ldn_mitm version | Atmosphère version |
-| :--------------: | :----------------: |
-| [1.22.3](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.22.3)   | [1.12.3](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.3)    |
-| [1.22.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.22.2)   | [1.12.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.2)    |
-| [1.22.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.22.0)   | [1.12.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.0)    |
-| [1.21.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.21.2)   | [1.11.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.11.2)    |
-| [1.21.1](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.21.1)   | [1.11.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.11.1)    |
-| [1.21.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.21.0)   | [1.11.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.11.0)    |
-| [1.20.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.20.2)   | [1.10.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.10.2)    |
-| [1.20.1](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.20.1)   | [1.10.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.10.1)    |
-| [1.20.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.20.0)   | [1.10.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.10.0-prerelease)    |
-| [1.19.5](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.5)   | [1.9.5](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.5)    |
-| [1.19.4](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.4)   | [1.9.4](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.4)    |
-| [1.19.3](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.3)   | [1.9.3](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.3)    |
-| [1.19.2](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.2)   | [1.9.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.2)    |
-| [1.19.1](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.1)   | [1.9.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.1)    |
-| [1.19.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.19.0)   | [1.9.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.9.0-prerelease)    |
-| [1.18.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.18.0)   | [1.8.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.8.0-prerelease)    |
-| [1.17.0](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.17.0)   | [1.7.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.7.1)    |
-| [1.16.0-1](https://github.com/DefenderOfHyrule/ldn_mitm/releases/tag/v1.16.0-1)   | [1.7.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.7.0-prerelease)    |
-| [1.16.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.16.0)            | [1.5.5](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.5.5)               |
-| [1.15.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.15.0)            | [1.5.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.5.2)               |
-| [1.14.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.14.0)            | [1.4.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.4.0)               |
-| [1.13.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.13.0)            | [1.3.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.3.1)               |
-| [1.12.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.12.0)            | [1.2.5](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.2.5)               |
-| [1.11.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.11.0)            | [1.2.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.2.1)/[1.2.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.2.2)               |
-| [1.10.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.10.0)            | [1.1.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.1.1)               |
-| [1.9.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.9.0)            | [1.0.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.0.0)               |
-| [1.8.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.8.0)            | [0.19](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.19.0)/[0.19.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.19.1)               |
-| [1.7.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.7.0)            | [0.16.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.16.1)/[0.16.2](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.16.2)/[0.17.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.17.0)/[0.18.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.18.0)/[0.18.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.18.1) |
-| [1.6.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.6.0)            | [0.15.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.15.0)/[0.14.4](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.14.4)   |
-| [1.5.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.5.0)            | [0.14.0](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.14.0)/[0.14.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.14.1)        |
-| [1.4.0](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.4.0)            | [0.13](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.13.0)               |
-| [1.3.4](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.3.4)            | [0.11](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.11.0)/[0.12](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.12.0)          |
-| [1.3.3](https://github.com/spacemeowx2/ldn_mitm/releases/tag/v1.3.3)            | [0.10](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/0.10.0)               |
+ldn_mitm-slp (ldn_mitm-libnx and ldn_mitm compiled against Atmosphere-libs in this branch) does **not** need to be recompiled for every Atmosphère release.
+
+This project has been a long-term project of mine that has completely removed the dependency on Atmosphère-libs, but it can technically always break if the structure of stratosphere is updated in the future, so this does not mean that ldn_mitm is *completely* "future proof". 
+
+## Features
+
+Besides the "future proofing" of ldn_mitm, this project also has additional functionality. The "slp" in this project's name stands for switch-lan-play, and this project includes the ability to connect to remote lan-play servers on-console by forwarding packets using a relay built into ldn_mitm, so there is theoretically no longer a need for an external device to run the lan-play client.
+
+You can also change the MTU size of the packets sent via the relay using the ldnmitm config homebrew app or the accompanying tesla menu overlay. You can also set the Wi-Fi MTU from aforementioned homebrew app/tesla menu overlay, as some projects do have issues with the official ldn behavior of HOS (where the MTU size is raised when entering ldn sessions and lowered when closing them).
+
+Most stuff has been tested pretty thoroughly, but there is still a possibility for bugs to show up during public testing. If you do encounter bugs, please submit an issue [here](https://github.com/DefenderOfHyrule/ldn_mitm/issues).
 
 ## Development
 
-Make sure that the submodule is initialized.
-
-```bash
-git submodule update --init --recursive
-```
-
-
-### Using Docker
-
-1. Install `Docker` and `docker-compose`.
-
-2. Run `docker-compose up --build`. It runs `make -j8` in the container.
-
+This branch contains two "variants" of ldn_mitm, the normal ldn_mitm and ldn_mitm-libnx. ldn_mitm-libnx is fully "decoupled" from Atmosphere-libs while ldn_mitm still requires you to compile against stratosphere, but both variants are technically firmware version- and Atmosphere-libs agnostic.
 
 ### Using devkitPro
 
 1. Install [`devkitPro`](https://devkitpro.org/wiki/Getting_Started) and install `switch-dev`, `libnx` using `dkp-pacman`.
 
-2. Run `make` command.
+2. Run `make` to build the regular ldn_mitm and `make libnx` to build ldn_mitm-libnx.
 
 Licensing
 =====

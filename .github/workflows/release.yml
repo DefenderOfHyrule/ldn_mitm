@@ -24,6 +24,9 @@ jobs:
       with:
         submodules: true
 
+    - name: Check ams_compat against Atmosphere-libs
+      run: sh ldn_mitm/source/ams_compat/check.sh
+
     - name: Setup ccache
       uses: hendrikmuhs/ccache-action@v1.2
     

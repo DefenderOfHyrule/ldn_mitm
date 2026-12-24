@@ -77,3 +77,6 @@ make.bat
 
 # overlay
 *.ovl
+
+# build stuff
+out/*

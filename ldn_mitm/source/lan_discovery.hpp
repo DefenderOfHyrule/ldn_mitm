@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 #include <stratosphere.hpp>
 #include "debug.hpp"
 #include <memory>
@@ -136,7 +137,8 @@ namespace ams::mitm::ldn {
             static void Worker(void* args);
             NifmRequest request;
             int originalMtu;
-            bool stop;
+            bool mtuChanged = false;
+            std::atomic<bool> stop;
             bool initialized;
             NetworkInfo networkInfo;
             u16 listenPort;

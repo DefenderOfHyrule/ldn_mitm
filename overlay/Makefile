@@ -40,8 +40,8 @@ include $(DEVKITPRO)/libnx/switch_rules
 #TARGET_VERSION := $(shell git describe --tags --dirty)
 #VERSION_DEFINES	:= -DGITDESCVER="\"${TARGET_VERSION}\""
 
-APP_TITLE	:=	ldn_mitm
-APP_VERSION 	:=	1.22.3
+APP_TITLE	:=	ldn_mitm-slp
+APP_VERSION 	:=	1.0.0
 
 TARGET		:=	$(notdir $(CURDIR))
 BUILD		:=	build
@@ -73,7 +73,6 @@ LIBS	:= -lnx
 # include and lib
 #---------------------------------------------------------------------------------
 LIBDIRS	:= $(PORTLIBS) $(LIBNX)
-
 
 #---------------------------------------------------------------------------------
 # no real need to edit anything past this point unless you need to add additional
@@ -167,7 +166,6 @@ endif
 #---------------------------------------------------------------------------------
 all: $(BUILD)
 
-
 $(BUILD):
 	@[ -d $@ ] || mkdir -p $@
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
@@ -175,7 +173,6 @@ $(BUILD):
 #---------------------------------------------------------------------------------
 clean:
 	@rm -fr $(BUILD) $(TARGET).ovl $(TARGET).nro $(TARGET).nacp $(TARGET).elf
-
 
 #---------------------------------------------------------------------------------
 else

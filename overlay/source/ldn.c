@@ -45,3 +45,46 @@ Result ldnMitmGetVersion(LdnMitmConfigService *s, char *version) {
 Result ldnMitmSaveLogToFile(LdnMitmConfigService *s) {
     return serviceDispatch(&s->s, 65000);
 }
+
+Result ldnMitmGetRelayEnabled(LdnMitmConfigService *s, u32 *enabled) {
+    return serviceDispatchOut(&s->s, 65010, *enabled);
+}
+
+Result ldnMitmSetRelayEnabled(LdnMitmConfigService *s, u32 enabled) {
+    return serviceDispatchIn(&s->s, 65011, enabled);
+}
+
+Result ldnMitmGetRelayServer(LdnMitmConfigService *s, char *server, size_t size) {
+    memset(server, 0, size);
+    return serviceDispatch(&s->s, 65012,
+        .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_Out },
+        .buffers = { { server, size } }
+    );
+}
+
+Result ldnMitmSetRelayServer(LdnMitmConfigService *s, const char *server) {
+    return serviceDispatch(&s->s, 65013,
+        .buffer_attrs = { SfBufferAttr_HipcMapAlias | SfBufferAttr_In },
+        .buffers = { { server, strlen(server) + 1 } }
+    );
+}
+
+Result ldnMitmGetRelayStatus(LdnMitmConfigService *s, LdnMitmRelayStatus *status) {
+    return serviceDispatchOut(&s->s, 65014, *status);
+}
+
+Result ldnMitmGetVirtualIp(LdnMitmConfigService *s, u32 *ip) {
+    return serviceDispatchOut(&s->s, 65015, *ip);
+}
+
+Result ldnMitmSetVirtualIp(LdnMitmConfigService *s, u32 ip) {
+    return serviceDispatchIn(&s->s, 65016, ip);
+}
+
+Result ldnMitmGetPmtu(LdnMitmConfigService *s, u32 *pmtu) {
+    return serviceDispatchOut(&s->s, 65017, *pmtu);
+}
+
+Result ldnMitmSetPmtu(LdnMitmConfigService *s, u32 pmtu) {
+    return serviceDispatchIn(&s->s, 65018, pmtu);
+}

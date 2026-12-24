@@ -372,7 +372,10 @@ namespace ams::mitm::ldn {
     }
 
     Result LANDiscovery::scan(NetworkInfo *pOutNetwork, u16 *count, ScanFilter filter) {
-        this->udp->scanResults.clear();
+        {
+            std::scoped_lock lock(this->pollMutex);
+            this->udp->scanResults.clear();
+        }
 
         int len = this->udp->sendBroadcast(LANPacketType::Scan);
         if (len < 0) {
@@ -381,6 +384,7 @@ namespace ams::mitm::ldn {
 
         svcSleepThread(1000000000L); // 1sec
 
+        std::scoped_lock lock(this->pollMutex);
         int i = 0;
         for (auto& item : this->udp->scanResults) {
             if (i >= *count) {
@@ -485,7 +489,6 @@ namespace ams::mitm::ldn {
     }
 
     void LANDiscovery::worker() {
-        this->stop = false;
         while (!this->stop) {
 
             int rc = loopPoll();
@@ -726,6 +729,40 @@ namespace ams::mitm::ldn {
         return 0;
     }
 
+    namespace {
+
+        Result UndoNifmSetup(NifmRequest *request, bool requestCreated, bool requestSubmitted, bool mtuChanged, int originalMtu) {
+            Result result = 0;
+
+            if (requestSubmitted) {
+                result = nifmRequestCancel(request);
+                if (R_FAILED(result)) {
+                    LogFormat("nifmRequestCancel failed: %x", result);
+                }
+            }
+            if (requestCreated) {
+                nifmRequestClose(request);
+            }
+
+            if (mtuChanged) {
+                NifmNetworkProfileData networkProfile;
+                result = nifmGetCurrentNetworkProfile(&networkProfile);
+                if (R_FAILED(result)) {
+                    LogFormat("restore: nifmGetCurrentNetworkProfile failed: %x", result);
+                } else {
+                    networkProfile.ip_setting_data.mtu = originalMtu;
+                    result = nifmSetNetworkProfile(&networkProfile, &networkProfile.uuid);
+                    if (R_FAILED(result)) {
+                        LogFormat("restore: nifmSetNetworkProfile failed: %x", result);
+                    }
+                }
+            }
+
+            return result;
+        }
+
+    }
+
     Result LANDiscovery::finalize() {
         Result rc = 0;
 
@@ -738,28 +775,9 @@ namespace ams::mitm::ldn {
             this->resetStations();
             this->initialized = false;
 
-            // perform cleanup operations with the session being held
-            rc = nifmRequestCancel(&request);
-            if (R_FAILED(rc))
-            {
-                LogFormat("final nifmRequestCancel failed: %x", rc);
-            }
+            rc = UndoNifmSetup(&this->request, true, true, this->mtuChanged, this->originalMtu);
+            this->mtuChanged = false;
 
-            NifmNetworkProfileData networkProfile;
-            rc = nifmGetCurrentNetworkProfile(&networkProfile);
-            if (R_FAILED(rc))
-            {
-                LogFormat("final nifmGetCurrentProfile failed: %x", rc);
-            }
-            else
-            {
-                networkProfile.ip_setting_data.mtu = originalMtu;
-                rc = nifmSetNetworkProfile(&networkProfile, &networkProfile.uuid);
-                if (R_FAILED(rc)) {
-                    LogFormat("final nifmSetNetworkProfile failed: %x", rc);
-                }
-            }
-            
             // release the held session from initialize()
             NifmSessionManager::Release();
         }
@@ -782,50 +800,48 @@ namespace ams::mitm::ldn {
             return rc;
         }
 
+        this->mtuChanged = false;
+        bool requestCreated = false;
+        bool requestSubmitted = false;
+        auto fail = [&](Result result) -> Result {
+            UndoNifmSetup(&this->request, requestCreated, requestSubmitted, this->mtuChanged, this->originalMtu);
+            this->mtuChanged = false;
+            NifmSessionManager::Release();
+            return result;
+        };
+
         NifmNetworkProfileData networkProfile;
         rc = nifmGetCurrentNetworkProfile(&networkProfile);
         if (R_FAILED(rc))
         {
             LogFormat("nifmGetCurrentNetworkProfile failed: %x", rc);
-            NifmSessionManager::Release();  // release on failure
-            return rc;
+            networkProfile.ip_setting_data.mtu = 0;
         }
 
         originalMtu = networkProfile.ip_setting_data.mtu;
-        networkProfile.ip_setting_data.mtu = 1500;
-
-        rc = nifmSetNetworkProfile(&networkProfile, &networkProfile.uuid);
-        if (R_FAILED(rc))
-        {
-            LogFormat("nifmSetNetworkProfile failed: %x", rc);
-            NifmSessionManager::Release();  // release on failure
-            return rc;
-        }
+        LogFormat("network profile left as is (mtu %d)", originalMtu);
 
         rc = nifmCreateRequest(&request, true);
         if (R_FAILED(rc))
         {
             LogFormat("nifmCreateRequest failed: %x", rc);
-            NifmSessionManager::Release();  // release on failure
-            return rc;
+            return fail(rc);
         }
+        requestCreated = true;
 
         rc = nifmSetLocalNetworkMode(&request, true);
         if (R_FAILED(rc)) {
             LogFormat("nifmSetLocalNetworkMode failed %x", rc);
-            NifmSessionManager::Release();  // release on failure
-            return rc;
+            return fail(rc);
         }
 
+        requestSubmitted = true;
         rc = nifmRequestSubmitAndWait(&request);
         if (R_FAILED(rc))
         {
             LogFormat("nifmRequestSubmitAndWait failed: %x", rc);
-            NifmSessionManager::Release();  // release on failure
-            return rc;
+            return fail(rc);
         }
-        
-        // nifm session is still held and will be released in finalize()
 
         for (auto &i : stations) {
             i.discovery = this;
@@ -837,15 +853,17 @@ namespace ams::mitm::ldn {
         rc = this->initUdp(listening);
         if (R_FAILED(rc)) {
             LogFormat("initUdp %x", rc);
-            return rc;
+            return fail(rc);
         }
 
         rc = os::CreateThread(&this->workerThread, &Worker, this, reinterpret_cast<void *>(util::AlignUp(reinterpret_cast<uintptr_t>(stack.get()), os::ThreadStackAlignment)), StackSize, 0x15, 2);
         if (R_FAILED(rc)) {
             LogFormat("LANDiscovery Failed to threadCreate: %x", rc);
-            return 0xF601;
+            this->udp.reset();
+            return fail(0xF601);
         }
 
+        this->stop = false;
         os::StartThread(&this->workerThread);
         this->setState(CommState::Initialized);
 
