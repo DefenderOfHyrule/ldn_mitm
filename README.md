@@ -16,7 +16,7 @@ This project has been a long-term project of mine that has completely removed th
 
 Besides the "future proofing" of ldn_mitm, this project also has additional functionality. The "slp" in this project's name stands for switch-lan-play, and this project includes the ability to connect to remote lan-play servers on-console by forwarding packets using a relay built into ldn_mitm, so there is theoretically no longer a need for an external device to run the lan-play client.
 
-You can also change the MTU size of the packets sent via the relay using the ldnmitm config homebrew app or the accompanying tesla menu overlay. You can also set the Wi-Fi MTU from aforementioned homebrew app/tesla menu overlay, as some projects do have issues with the official ldn behavior of HOS (where the MTU size is raised when entering ldn sessions and lowered when closing them).
+You can also change the MTU size of the packets sent via the relay using the ldn_mitm-config homebrew app or the accompanying tesla menu overlay. You can also set the Wi-Fi MTU from aforementioned homebrew app/tesla menu overlay, as some projects do have issues with the official ldn behavior of HOS (where the MTU size is raised when entering ldn sessions and lowered when closing them).
 
 Most stuff has been tested pretty thoroughly, but there is still a possibility for bugs to show up during public testing. If you do encounter bugs, please submit an issue [here](https://github.com/DefenderOfHyrule/ldn_mitm/issues).
 
@@ -26,9 +26,11 @@ This branch contains two "variants" of ldn_mitm, the normal ldn_mitm and ldn_mit
 
 ### Using devkitPro
 
-1. Install [`devkitPro`](https://devkitpro.org/wiki/Getting_Started) and install `switch-dev`, `libnx` using `dkp-pacman`.
+1. Install [`devkitPro`](https://devkitpro.org/wiki/Getting_Started) and install `switch-dev`, `libnx` and `switch-libjpeg-turbo` using `dkp-pacman`.
 
 2. Run `make` to build the regular ldn_mitm and `make libnx` to build ldn_mitm-libnx.
+
+3. The versions of ldn_mitm, ldn_mitm-config and the overlay are set at the top of the root `Makefile`. They can also be overridden per build, for example `make OVERLAY_VERSION=1.2.0`.
 
 Licensing
 =====

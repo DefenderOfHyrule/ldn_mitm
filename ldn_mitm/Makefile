@@ -6,7 +6,8 @@ include $(dir $(abspath $(lastword $(MAKEFILE_LIST))))/../Atmosphere-libs/config
 #---------------------------------------------------------------------------------
 # version control constants
 #---------------------------------------------------------------------------------
-TARGET_VERSION := 1.0.0
+LDN_MITM_VERSION ?= dev
+TARGET_VERSION := $(LDN_MITM_VERSION)
 #(shell git describe --tags --dirty)
 
 #---------------------------------------------------------------------------------
@@ -106,6 +107,13 @@ DEPENDS	:=	$(OFILES:.o=.d)
 # main targets
 #---------------------------------------------------------------------------------
 all: $(OUTPUT).nsp
+
+ldnmitm_config.o: version.stamp
+
+version.stamp: FORCE
+	@echo '$(TARGET_VERSION)' | cmp -s - $@ || echo '$(TARGET_VERSION)' > $@
+
+FORCE:
 
 $(OUTPUT).kip :	$(OUTPUT).elf
 $(OUTPUT).nsp :	$(OUTPUT).nso $(OUTPUT).npdm

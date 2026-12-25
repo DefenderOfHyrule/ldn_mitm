@@ -41,7 +41,8 @@ include $(DEVKITPRO)/libnx/switch_rules
 #VERSION_DEFINES	:= -DGITDESCVER="\"${TARGET_VERSION}\""
 
 APP_TITLE	:=	ldn_mitm-slp
-APP_VERSION 	:=	1.0.0
+OVERLAY_VERSION ?=	dev
+APP_VERSION 	:=	$(OVERLAY_VERSION)
 
 TARGET		:=	$(notdir $(CURDIR))
 BUILD		:=	build
@@ -184,6 +185,13 @@ DEPENDS	:=	$(OFILES:.o=.d)
 # main targets
 #---------------------------------------------------------------------------------
 all	:	 $(OUTPUT).ovl
+
+$(OUTPUT).nacp: version.stamp
+
+version.stamp: FORCE
+	@echo '$(APP_VERSION)' | cmp -s - $@ || echo '$(APP_VERSION)' > $@
+
+FORCE:
 
 $(OUTPUT).ovl		:	$(OUTPUT).elf $(OUTPUT).nacp 
 	@elf2nro $< $@ $(NROFLAGS)

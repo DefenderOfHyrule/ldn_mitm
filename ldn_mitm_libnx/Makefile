@@ -23,7 +23,8 @@ BUILD_PFS0:= $(TOOLS)/build_pfs0
 
 ARCH      := -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
 
-TARGET_VERSION := $(shell sed -n 's/^TARGET_VERSION[[:space:]]*:=[[:space:]]*//p' ../ldn_mitm/Makefile | head -n 1)
+LDN_MITM_VERSION ?= dev
+TARGET_VERSION := $(LDN_MITM_VERSION)
 VERSION_DEFINES := -DGITDESCVER=\"$(TARGET_VERSION)-libnx\"
 
 LWIP      := deps/lwip/src
@@ -50,6 +51,13 @@ vpath %.c $(LWIP)/core $(LWIP)/core/ipv4 $(LWIP)/api
 .PHONY: all nsp elf clean
 
 all: $(BUILD)/$(TARGET).nsp
+
+$(BUILD)/ldn_services.o: $(BUILD)/version.stamp
+
+$(BUILD)/version.stamp: FORCE | $(BUILD)
+	@echo '$(TARGET_VERSION)' | cmp -s - $@ || echo '$(TARGET_VERSION)' > $@
+
+FORCE:
 
 nsp: $(BUILD)/$(TARGET).nsp
 elf: $(BUILD)/$(TARGET).elf

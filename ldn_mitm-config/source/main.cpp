@@ -3,6 +3,7 @@
 #include <switch.h>
 #include <string.h>
 #include "ldn.h"
+#include "icon.h"
 #include "relay_servers.h"
 #include "wifi_mtu.h"
 #include "ui.h"
@@ -18,6 +19,7 @@ static Result g_mtuRc;
 static bool g_mtuRestartNeeded;
 static RelayServerList g_servers;
 static int g_selected;
+static PrintConsole *g_console;
 static char g_message[160];
 static UiMessageKind g_messageKind = UiMessage_None;
 
@@ -81,6 +83,7 @@ void reprint() {
     }
     state.app_version = VERSION_STRING;
     state.sysmodule_version = version;
+    state.has_icon = iconIsLoaded();
 
     u32 value = 0;
     if (R_FAILED(ldnMitmGetEnabled(&g_ldnConfig, &value))) {
@@ -128,6 +131,7 @@ void reprint() {
     state.message = g_message;
     state.message_kind = g_messageKind;
     uiRender(&state);
+    iconDraw(g_console, UI_ICON_X, UI_ICON_Y);
 }
 
 void toggleLogging() {
@@ -344,7 +348,10 @@ void getLdnMitmConfig() {
 }
 
 int main(int argc, char* argv[]) {
-    consoleInit(NULL);
+    g_console = consoleInit(NULL);
+    if (argc > 0) {
+        iconLoad(argv[0], UI_ICON_SIZE);
+    }
 
     getLdnMitmConfig();
     {

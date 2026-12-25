@@ -134,10 +134,10 @@ static void renderHeader(const UiState *s) {
     bar(ROW_HEADER, BG_BAR);
     bar(ROW_HEADER + 1, BG_BAR);
     moveTo(ROW_HEADER, 3);
-    printf(BG_BAR "\x1b[1m" C_TEXT "ldn_mitm config" RESET);
+    printf(BG_BAR "\x1b[1m" C_TEXT "ldn_mitm-config" RESET);
     char right[96];
     snprintf(right, sizeof(right), "app %s   ldn_mitm %s", s->app_version, s->sysmodule_version);
-    moveTo(ROW_HEADER, UI_WIDTH - (int)strlen(right) - 1);
+    moveTo(ROW_HEADER, UI_WIDTH - (int)strlen(right) - (s->has_icon ? 4 : 1));
     printf(BG_BAR C_MUTED "%s" RESET, right);
 }
 

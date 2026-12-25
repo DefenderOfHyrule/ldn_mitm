@@ -83,7 +83,7 @@ static bool backupSave(const Backup *b) {
     if (f == NULL) {
         return false;
     }
-    bool ok = fprintf(f, "# MTU of each saved network before \"Wi-Fi MTU 1500\" was turned on (ldn_mitm config app/overlay)\n") > 0;
+    bool ok = fprintf(f, "# MTU of each saved network before \"Wi-Fi MTU 1500\" was turned on (ldn_mitm-config app/overlay)\n") > 0;
     for (int i = 0; i < b->count && ok; ++i) {
         char hex[33];
         uuidToHex(&b->entries[i].uuid, hex);

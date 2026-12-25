@@ -8,7 +8,8 @@ TOPDIR ?= $(CURDIR)
 include $(DEVKITPRO)/libnx/switch_rules
 
 GITREV := $(shell git rev-parse HEAD 2>/dev/null | cut -c1-8)
-VERSION := v1.0.0
+LDN_MITM_CONFIG_VERSION ?= dev
+VERSION := v$(LDN_MITM_CONFIG_VERSION)
 
 APP_AUTHOR  :=  DefenderOfHyrule
 APP_TITLE   :=  ldn_mitm-config
@@ -33,7 +34,7 @@ CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
 ASFLAGS	:=	-g $(ARCH)
 LDFLAGS	=	-specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
-LIBS	:= -lnx -lm
+LIBS	:= -ljpeg -lnx -lm
 LIBDIRS	:= $(PORTLIBS) $(LIBNX)
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
@@ -117,6 +118,15 @@ else
 DEPENDS	:=	$(OFILES:.o=.d)
 
 all	:	$(OUTPUT).pfs0 $(OUTPUT).nro
+
+main.o $(OUTPUT).nacp: version.stamp
+
+$(OUTPUT).nro: $(APP_ICON)
+
+version.stamp: FORCE
+	@echo '$(VERSION)' | cmp -s - $@ || echo '$(VERSION)' > $@
+
+FORCE:
 
 $(OUTPUT).pfs0	:	$(OUTPUT).nso
 

@@ -10,6 +10,9 @@ extern "C" {
 #define UI_WIDTH 80
 #define UI_HEIGHT 45
 #define UI_MAX_SERVERS 32
+#define UI_ICON_SIZE 40
+#define UI_ICON_X 1224
+#define UI_ICON_Y 4
 
 typedef enum {
     UiMessage_None,
@@ -30,6 +33,7 @@ typedef enum {
 typedef struct {
     const char *app_version;
     const char *sysmodule_version;
+    bool has_icon;
 
     bool ldn_enabled;
     bool logging;
